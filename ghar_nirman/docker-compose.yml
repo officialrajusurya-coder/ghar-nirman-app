@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: ghar-nirman-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ghar_nirman
+    ports:
+      - "5432:5432"
+    volumes:
+      - ghar_nirman_pg:/var/lib/postgresql/data
+volumes:
+  ghar_nirman_pg:

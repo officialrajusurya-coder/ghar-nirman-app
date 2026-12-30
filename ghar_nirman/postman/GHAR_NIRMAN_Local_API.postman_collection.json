@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "GHAR NIRMAN API \u2014 Local Testing",
+    "_postman_id": "7bb44a70-22a1-4c3a-9bd7-ghar-nirman",
+    "description": "Local API testing collection. Demo credentials and rates are TEST DATA only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "projectId",
+      "value": ""
+    },
+    {
+      "key": "quoteId",
+      "value": ""
+    },
+    {
+      "key": "milestoneId",
+      "value": ""
+    },
+    {
+      "key": "materialId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Login \u2014 Homeowner",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"phone\":\"9000000001\",\"password\":\"GharTest@123\"}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Create homeowner project + estimate",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('projectId', pm.response.json().project.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Demo G+1 House\",\"address\":\"Demo Road, Chapra\",\"district\":\"Saran\",\"state\":\"Bihar\",\"plotAreaSqft\":1500,\"builtUpAreaSqft\":1200,\"floors\":2,\"finishTier\":\"STANDARD\",\"notes\":\"API test project only\"}"
+        },
+        "url": "{{baseUrl}}/projects"
+      }
+    },
+    {
+      "name": "List my projects",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/projects/mine"
+      }
+    },
+    {
+      "name": "Material catalogue",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/materials"
+      }
+    },
+    {
+      "name": "Nearby suppliers \u2014 Saran",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/materials/suppliers/nearby?district=Saran&state=Bihar"
+      }
+    },
+    {
+      "name": "Login \u2014 Contractor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"phone\":\"9000000002\",\"password\":\"GharTest@123\"}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Submit contractor quotation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"projectId\":\"{{projectId}}\",\"validityDays\":15,\"notes\":\"Demo quote; verify all quantities and rates before use.\",\"items\":[{\"stage\":\"Foundation\",\"description\":\"Excavation\",\"quantity\":120,\"unit\":\"CFT\",\"rate\":35},{\"stage\":\"RCC\",\"description\":\"Concrete work\",\"quantity\":18,\"unit\":\"CUM\",\"rate\":6500}]}"
+        },
+        "url": "{{baseUrl}}/quotes"
+      }
+    },
+    {
+      "name": "Login \u2014 Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"phone\":\"9000000003\",\"password\":\"GharTest@123\"}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Admin overview",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/overview"
+      }
+    }
+  ]
+}

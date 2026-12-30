@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role { HOMEOWNER CONTRACTOR ADMIN }
+enum ProjectStatus { DRAFT OPEN QUOTED IN_PROGRESS COMPLETED CANCELLED }
+enum QuoteStatus { SUBMITTED ACCEPTED REJECTED WITHDRAWN }
+model User {
+  id String @id @default(cuid())
+  name String
+  phone String @unique
+  email String? @unique
+  passwordHash String
+  role Role @default(HOMEOWNER)
+  city String?
+  district String?
+  state String @default("Bihar")
+  contractorProfile ContractorProfile?
+  projects Project[] @relation("OwnerProjects")
+  quotes Quote[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model ContractorProfile {
+  id String @id @default(cuid())
+  userId String @unique
+  businessName String?
+  experienceYears Int @default(0)
+  ratePerSqft Float @default(1850)
+  serviceDistricts String[]
+  verified Boolean @default(false)
+  portfolioUrls String[]
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+model Project {
+  id String @id @default(cuid())
+  ownerId String
+  title String
+  address String
+  district String
+  state String @default("Bihar")
+  plotAreaSqft Float
+  builtUpAreaSqft Float
+  floors Int @default(1)
+  finishTier String @default("STANDARD")
+  notes String?
+  designFileUrl String?
+  status ProjectStatus @default(DRAFT)
+  estimateMin Float?
+  estimateMax Float?
+  owner User @relation("OwnerProjects", fields: [ownerId], references: [id])
+  quotes Quote[]
+  milestones Milestone[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Quote {
+  id String @id @default(cuid())
+  projectId String
+  contractorId String
+  totalAmount Float
+  validityDays Int @default(15)
+  notes String?
+  status QuoteStatus @default(SUBMITTED)
+  items QuoteItem[]
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  contractor User @relation(fields: [contractorId], references: [id])
+  createdAt DateTime @default(now())
+  @@unique([projectId, contractorId])
+}
+model QuoteItem {
+  id String @id @default(cuid())
+  quoteId String
+  stage String
+  description String
+  quantity Float
+  unit String
+  rate Float
+  amount Float
+  quote Quote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+}
+model Milestone {
+  id String @id @default(cuid())
+  projectId String
+  title String
+  description String?
+  sequence Int
+  progress Int @default(0)
+  targetDate DateTime?
+  completedAt DateTime?
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  updates ProgressUpdate[]
+}
+model ProgressUpdate {
+  id String @id @default(cuid())
+  milestoneId String
+  message String
+  photoUrl String?
+  createdAt DateTime @default(now())
+  milestone Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+}
+
+
+model Material {
+  id String @id @default(cuid())
+  name String
+  category String
+  unit String
+  description String?
+  active Boolean @default(true)
+  prices MaterialPrice[]
+  inventories SupplierInventory[]
+  createdAt DateTime @default(now())
+  @@index([category, active])
+}
+model Supplier {
+  id String @id @default(cuid())
+  shopName String
+  contactName String?
+  phone String
+  whatsapp String?
+  address String
+  district String
+  state String @default("Bihar")
+  latitude Float?
+  longitude Float?
+  verified Boolean @default(false)
+  deliveryAvailable Boolean @default(false)
+  deliveryRadiusKm Float?
+  rating Float?
+  prices MaterialPrice[]
+  inventories SupplierInventory[]
+  createdAt DateTime @default(now())
+  @@index([district, state])
+}
+model MaterialPrice {
+  id String @id @default(cuid())
+  materialId String
+  supplierId String
+  price Float
+  currency String @default("INR")
+  available Boolean @default(true)
+  minimumOrder Float?
+  deliveryCharge Float?
+  updatedAt DateTime @updatedAt
+  material Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  @@unique([materialId, supplierId])
+  @@index([updatedAt])
+}
+model SupplierInventory {
+  id String @id @default(cuid())
+  materialId String
+  supplierId String
+  inStock Boolean @default(true)
+  stockNote String?
+  material Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  @@unique([materialId, supplierId])
+}
